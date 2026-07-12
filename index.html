@@ -1,0 +1,204 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>I'm Sorry</title>
+
+<!-- Elegant type pairing: Fraunces (warm, soft display serif) + Quicksand (rounded, gentle body sans) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,600;1,400;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ LOADING SCREEN ============ -->
+  <div id="loader" class="loader">
+    <div class="loader-heart">
+      <svg viewBox="0 0 32 29" width="48" height="44">
+        <path d="M16 29 C16 29 0 18.5 0 8.7 C0 3 4.3 0 8.4 0 C11.6 0 14.3 1.9 16 4.7 C17.7 1.9 20.4 0 23.6 0 C27.7 0 32 3 32 8.7 C32 18.5 16 29 16 29 Z"/>
+      </svg>
+    </div>
+    <p>a little something is on its way…</p>
+  </div>
+
+  <!-- ============ AMBIENT PARTICLE LAYER ============ -->
+  <canvas id="particles" class="particles-canvas"></canvas>
+
+  <!-- ============ MUSIC CONTROL ============ -->
+  <!-- Replace src with your own soft instrumental track -->
+  <audio id="bgm" loop preload="auto">
+    <source src="audio/soft-piano.mp3" type="audio/mpeg">
+  </audio>
+  <button id="musicToggle" class="music-toggle" aria-label="Toggle music">
+    <span class="music-icon music-icon--on">
+      <span></span><span></span><span></span>
+    </span>
+    <span class="music-icon music-icon--off">♪</span>
+  </button>
+
+  <!-- ============ TOP PROGRESS BAR ============ -->
+  <div class="progress-track" aria-hidden="true">
+    <div id="progressFill" class="progress-fill"></div>
+  </div>
+  <div id="progressLabel" class="progress-label">1 / 7</div>
+
+  <!-- ============ MAIN STORY CONTAINER ============ -->
+  <main id="deck" class="deck">
+
+    <!-- PAGE 1 -->
+    <section class="page" data-page="1" data-bg="#D6F4FF" data-anim="hearts">
+      <div class="page-inner">
+        <div class="character-wrap" id="char1">
+          <!-- Replace with your own image, e.g. images/page1-baymax.jpg -->
+          <img class="character-img" src="images/page1-character.jpg" alt="A gentle friend waving hello" data-fallback="🤍">
+        </div>
+        <div class="glass-card">
+          <p class="eyebrow">before anything else</p>
+          <h1 class="story-heading">Can you give me a minute?</h1>
+          <p class="story-text">I know you're upset…<br>But please, give me just one minute.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="page" data-page="2" data-bg="#DCCBFF" data-anim="petals">
+      <div class="page-inner">
+        <div class="character-wrap" id="char2">
+          <img class="character-img" src="images/page2-character.jpg" alt="A friend looking sorry" data-fallback="💧">
+        </div>
+        <div class="glass-card">
+          <p class="eyebrow">the truth first</p>
+          <h1 class="story-heading">I know I hurt you</h1>
+          <p class="story-text">I know my words and actions hurt you.<br>If I could go back, I would change everything.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="page" data-page="3" data-bg="#FFD9C7" data-anim="glowhearts">
+      <div class="page-inner">
+        <div class="character-wrap" id="char3">
+          <img class="character-img" src="images/page3-character.jpg" alt="A panda hugging a heart" data-fallback="🐼">
+        </div>
+        <div class="glass-card">
+          <p class="eyebrow">what's true underneath it all</p>
+          <h1 class="story-heading">You mean so much</h1>
+          <p class="story-text">You are one of the most beautiful parts of my life.<br>I never wanted to lose your smile.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section class="page" data-page="4" data-bg-grad="linear-gradient(160deg,#FFE3EE 0%,#FFD7E8 100%)" data-anim="polaroids">
+      <div class="page-inner">
+        <div class="character-wrap" id="char4">
+          <img class="character-img" src="images/page4-character.jpg" alt="A friend holding balloons" data-fallback="🎈">
+        </div>
+        <div class="glass-card">
+          <p class="eyebrow">looking back</p>
+          <h1 class="story-heading">Memories</h1>
+          <p class="story-text">Every memory with you is precious.<br>I still smile remembering them.</p>
+          <!-- Replace these with your own photos together -->
+          <div class="polaroid-row">
+            <div class="polaroid"><img src="images/memory1.jpg" alt="Memory one" data-fallback="📷"></div>
+            <div class="polaroid"><img src="images/memory2.jpg" alt="Memory two" data-fallback="📷"></div>
+            <div class="polaroid"><img src="images/memory3.jpg" alt="Memory three" data-fallback="📷"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5 -->
+    <section class="page" data-page="5" data-bg="#D9F6E5" data-anim="bloom">
+      <div class="page-inner">
+        <div class="character-wrap" id="char5">
+          <img class="character-img" src="images/page5-character.jpg" alt="A friend holding a flower" data-fallback="🌱">
+        </div>
+        <div class="glass-card">
+          <p class="eyebrow">what I've learned</p>
+          <h1 class="story-heading">I learned</h1>
+          <p class="story-text">Mistakes taught me something important.<br>I promise to become better.</p>
+          <div class="flower" aria-hidden="true">
+            <div class="flower-stem"></div>
+            <div class="flower-bloom">
+              <span></span><span></span><span></span><span></span><span></span>
+              <div class="flower-center"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6 -->
+    <section class="page" data-page="6" data-bg="#FFCFA8" data-anim="stars">
+      <div class="page-inner">
+        <div class="character-wrap" id="char6">
+          <img class="character-img" src="images/page6-character.jpg" alt="A friend with pleading, hopeful eyes" data-fallback="🥺">
+        </div>
+        <div class="glass-card">
+          <p class="eyebrow">the only thing I'll ask</p>
+          <h1 class="story-heading">One more chance</h1>
+          <p class="story-text">I'm not asking you to forget.<br>I'm only asking for one more chance.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 7 -->
+    <section class="page page--final" data-page="7" data-bg="#1E2A44" data-anim="starfield">
+      <div class="page-inner">
+        <div class="character-wrap" id="char7">
+          <img class="character-img" src="images/page7-character.jpg" alt="A friend giving a warm hug" data-fallback="🤗">
+        </div>
+        <div class="glass-card glass-card--final">
+          <p class="eyebrow eyebrow--light">whatever happens next</p>
+          <h1 class="story-heading story-heading--light">No matter your answer</h1>
+          <p class="story-text story-text--light">
+            Whatever your decision,<br>
+            thank you for being part of my life.<br><br>
+            I will always respect you,<br>
+            and I truly hope you stay happy.
+          </p>
+          <div class="answer-buttons" id="answerButtons">
+            <button id="yesBtn" class="answer-btn answer-btn--yes" aria-label="Yes">
+              <span>❤️ YES</span>
+            </button>
+            <button id="noBtn" class="answer-btn answer-btn--no" aria-label="No">
+              <span>💔 NO</span>
+            </button>
+          </div>
+
+          <!-- Shown after YES or NO is clicked. Replace with your own images. -->
+          <div class="answer-reveal" id="answerReveal">
+            <img id="answerImage" class="answer-reveal-img" src="" alt="" data-fallback="🤍">
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ BOTTOM NAVIGATION ============ -->
+  <nav class="nav-bar">
+    <button id="prevBtn" class="nav-btn nav-btn--prev" aria-label="Previous">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div id="dots" class="dots" role="tablist" aria-label="Page navigation"></div>
+
+    <button id="nextBtn" class="nav-btn nav-btn--next" aria-label="Next">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+
+  <!-- Confetti canvas, layered above everything on final page -->
+  <canvas id="confetti" class="confetti-canvas"></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+/* =========================================================
+   I'M SORRY — a 7 page apology story
+   Design tokens
+   ---------------------------------------------------------
+   Display face : Fraunces (soft, warm serif — feels handwritten & sincere)
+   Body face    : Quicksand (rounded, gentle sans — feels soft-spoken)
+   Radius       : 28px cards / 999px pills
+   Motion       : slow, breathing easing — nothing sharp or urgent
+   ========================================================= */
+
+:root{
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-pill: 999px;
+  --ease-soft: cubic-bezier(.22,.68,0,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --glass-bg: rgba(255,255,255,0.38);
+  --glass-bg-strong: rgba(255,255,255,0.55);
+  --glass-border: rgba(255,255,255,0.55);
+  --ink: #34303a;
+  --ink-soft: rgba(52,48,58,0.68);
+  --page-bg: #D6F4FF; /* overwritten per page via JS */
+  --accent-a: #ff9ec4;
+  --accent-b: #ffc89e;
+}
+
+*{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body{
+  height: 100%;
+  margin: 0;
+  overscroll-behavior-y: none;
+}
+
+body{
+  font-family: 'Quicksand', sans-serif;
+  color: var(--ink);
+  background: var(--page-bg);
+  transition: background 1.1s var(--ease-soft);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* =========================== LOADER =========================== */
+.loader{
+  position: fixed; inset: 0; z-index: 999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px;
+  background: linear-gradient(160deg,#EAF8FF, #F6EEFF);
+  transition: opacity .9s var(--ease-soft), visibility .9s;
+}
+.loader.is-hidden{ opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-heart svg{ fill: #ff8fb3; animation: heartbeat 1.15s ease-in-out infinite; }
+.loader p{ font-size: 14px; letter-spacing: .04em; color: #7a7488; }
+@keyframes heartbeat{
+  0%, 100%{ transform: scale(1); }
+  25%{ transform: scale(1.18); }
+  45%{ transform: scale(0.96); }
+  60%{ transform: scale(1.1); }
+}
+
+/* =========================== PARTICLE / CONFETTI CANVAS =========================== */
+.particles-canvas, .confetti-canvas{
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 5;
+}
+.confetti-canvas{ z-index: 60; }
+
+/* =========================== MUSIC TOGGLE =========================== */
+.music-toggle{
+  position: fixed; top: 18px; right: 18px; z-index: 80;
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  transition: transform .3s var(--ease-out);
+}
+.music-toggle:active{ transform: scale(0.9); }
+.music-icon--on{ display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+.music-icon--on span{
+  width: 3px; background: var(--ink); border-radius: 2px;
+  animation: eq 1s ease-in-out infinite;
+}
+.music-icon--on span:nth-child(1){ height: 6px; animation-delay: 0s; }
+.music-icon--on span:nth-child(2){ height: 14px; animation-delay: .2s; }
+.music-icon--on span:nth-child(3){ height: 9px; animation-delay: .4s; }
+@keyframes eq{ 0%,100%{ transform: scaleY(1); } 50%{ transform: scaleY(0.4); } }
+.music-icon--off{ display: none; font-size: 18px; opacity: .5; }
+.music-toggle.is-muted .music-icon--on{ display: none; }
+.music-toggle.is-muted .music-icon--off{ display: block; }
+
+/* =========================== PROGRESS =========================== */
+.progress-track{
+  position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 70;
+  background: rgba(0,0,0,0.06);
+}
+.progress-fill{
+  height: 100%; width: 14.28%;
+  background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+  transition: width .7s var(--ease-soft);
+}
+.progress-label{
+  position: fixed; top: 16px; left: 18px; z-index: 70;
+  font-size: 13px; font-weight: 600; letter-spacing: .05em;
+  color: var(--ink-soft);
+  background: var(--glass-bg);
+  padding: 5px 12px; border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+}
+
+/* =========================== DECK / PAGES =========================== */
+.deck{
+  position: relative; width: 100%; height: 100%;
+}
+
+.page{
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 90px 20px 110px;
+  opacity: 0; visibility: hidden;
+  transform: translateX(60px) scale(0.97);
+  transition: opacity .95s var(--ease-soft), transform .95s var(--ease-soft), visibility .95s;
+  will-change: transform, opacity;
+}
+.page.is-active{
+  opacity: 1; visibility: visible; transform: translateX(0) scale(1);
+  z-index: 10;
+}
+.page.is-prev{ transform: translateX(-60px) scale(0.97); }
+
+.page-inner{
+  width: 100%; max-width: 480px;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: 22px;
+}
+
+/* Character illustration slot — swap the <img> src with your own artwork/photo */
+.character-wrap{
+  width: 240px; height: 240px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.9), rgba(255,255,255,0.25));
+  box-shadow: 0 20px 45px rgba(0,0,0,0.10), inset 0 0 0 1px rgba(255,255,255,0.6);
+  animation: floaty 4.5s ease-in-out infinite;
+  position: relative;
+}
+.character-img{
+  width: 208px; height: 208px; object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,0.12));
+}
+/* Fallback glyph shown if the placeholder image file doesn't exist yet */
+.character-img.img-fallback{ display: none; }
+.character-wrap .fallback-glyph{
+  font-size: 64px; line-height: 1; display: none;
+}
+.character-wrap.show-fallback .character-img{ display: none; }
+.character-wrap.show-fallback .fallback-glyph{ display: block; }
+
+@keyframes floaty{
+  0%, 100%{ transform: translateY(0) rotate(-1deg); }
+  50%{ transform: translateY(-14px) rotate(1deg); }
+}
+
+/* =========================== GLASS CARD =========================== */
+.glass-card{
+  width: 100%;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 25px 60px rgba(20,20,40,0.12), inset 0 1px 0 rgba(255,255,255,0.6);
+  padding: 32px 28px 34px;
+  animation: cardIn .9s var(--ease-out) both;
+  animation-delay: .15s;
+}
+@keyframes cardIn{
+  from{ opacity: 0; transform: translateY(24px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+
+.eyebrow{
+  margin: 0 0 6px;
+  font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.eyebrow--light{ color: rgba(255,255,255,0.6); }
+
+.story-heading{
+  margin: 0 0 14px;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.15;
+  color: var(--ink);
+}
+.story-heading--light{ color: #fff; }
+
+.story-text{
+  margin: 0; font-size: 16px; line-height: 1.7; font-weight: 500;
+  color: var(--ink-soft);
+}
+.story-text--light{ color: rgba(255,255,255,0.82); }
+
+/* =========================== POLAROIDS (page 4) =========================== */
+.polaroid-row{
+  display: flex; gap: 14px; justify-content: center; margin-top: 22px; flex-wrap: wrap;
+}
+.polaroid{
+  width: 108px; background: #fff; padding: 9px 9px 18px; border-radius: 6px;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.16);
+  opacity: 0; transform: translateY(30px) rotate(0deg) scale(0.8);
+  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+}
+.polaroid:nth-child(1){ transition-delay: .2s; }
+.polaroid:nth-child(2){ transition-delay: .4s; }
+.polaroid:nth-child(3){ transition-delay: .6s; }
+.page.is-active .polaroid:nth-child(1){ opacity: 1; transform: translateY(0) rotate(-6deg) scale(1); }
+.page.is-active .polaroid:nth-child(2){ opacity: 1; transform: translateY(0) rotate(4deg) scale(1); }
+.page.is-active .polaroid:nth-child(3){ opacity: 1; transform: translateY(0) rotate(-2deg) scale(1); }
+.polaroid img{
+  width: 100%; height: 108px; object-fit: cover; border-radius: 2px; background: #eee;
+  display: block;
+}
+.polaroid.show-fallback img{ display: none; }
+.polaroid .polaroid-fallback{
+  display: none; width: 100%; height: 108px; align-items: center; justify-content: center;
+  font-size: 30px; background: #f1eee8; border-radius: 2px;
+}
+.polaroid.show-fallback .polaroid-fallback{ display: flex; }
+
+/* =========================== FLOWER BLOOM (page 5) =========================== */
+.flower{
+  margin-top: 18px; height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+}
+.flower-stem{
+  width: 3px; height: 0; background: #7fb88f; border-radius: 2px;
+  transition: height 1.4s var(--ease-out) .3s;
+}
+.page.is-active .flower-stem{ height: 40px; }
+.flower-bloom{
+  position: relative; width: 46px; height: 46px; margin-bottom: -4px;
+  transform: scale(0); transition: transform 1s var(--ease-out) 1.1s;
+}
+.page.is-active .flower-bloom{ transform: scale(1); }
+.flower-bloom span{
+  position: absolute; width: 24px; height: 24px; background: #ffb3c6; border-radius: 60% 40% 60% 40%;
+  top: 50%; left: 50%; transform-origin: 0 0;
+}
+.flower-bloom span:nth-child(1){ transform: translate(-50%,-100%) rotate(0deg); }
+.flower-bloom span:nth-child(2){ transform: translate(-50%,-100%) rotate(72deg); }
+.flower-bloom span:nth-child(3){ transform: translate(-50%,-100%) rotate(144deg); }
+.flower-bloom span:nth-child(4){ transform: translate(-50%,-100%) rotate(216deg); }
+.flower-bloom span:nth-child(5){ transform: translate(-50%,-100%) rotate(288deg); }
+.flower-center{
+  position: absolute; width: 16px; height: 16px; background: #ffe38a; border-radius: 50%;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+
+/* =========================== FINAL PAGE =========================== */
+.page--final .character-wrap{
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.25), rgba(255,255,255,0.05));
+}
+.glass-card--final{
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.22);
+  box-shadow: 0 25px 70px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.answer-buttons{
+  margin-top: 26px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+  transition: opacity .4s var(--ease-out), transform .4s var(--ease-out);
+}
+.answer-buttons.is-hidden{
+  opacity: 0; transform: translateY(10px) scale(0.96);
+  pointer-events: none; position: absolute; visibility: hidden;
+}
+
+.answer-btn{
+  border: none; cursor: pointer;
+  padding: 16px 30px; border-radius: var(--radius-pill);
+  font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: .02em;
+  background-size: 220% 220%;
+  animation: gradientShift 4s ease infinite;
+  transition: transform .25s var(--ease-out);
+}
+.answer-btn:active{ transform: scale(0.94); }
+
+.answer-btn--yes{
+  color: #4a2740;
+  background: linear-gradient(120deg, #ffd6e8, #ffe9c9, #ffd6e8);
+  box-shadow: 0 14px 34px rgba(255,180,210,0.35);
+}
+.answer-btn--no{
+  color: #2c2f47;
+  background: linear-gradient(120deg, #dfe7ff, #eef1ff, #dfe7ff);
+  box-shadow: 0 14px 34px rgba(180,195,255,0.30);
+}
+
+@keyframes gradientShift{
+  0%{ background-position: 0% 50%; }
+  50%{ background-position: 100% 50%; }
+  100%{ background-position: 0% 50%; }
+}
+
+/* Image shown after YES / NO is chosen */
+.answer-reveal{
+  margin-top: 26px;
+  width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; visibility: hidden;
+  transition: opacity 1.1s var(--ease-soft), visibility 1.1s;
+}
+.answer-reveal.is-visible{ opacity: 1; visibility: visible; }
+
+.answer-reveal-img{
+  max-width: 100%; max-height: 52vh;
+  width: auto; height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  display: block;
+}
+.answer-reveal.show-fallback .answer-reveal-img{ display: none; }
+.answer-reveal-fallback{
+  display: none; font-size: 72px;
+}
+.answer-reveal.show-fallback .answer-reveal-fallback{ display: block; }
+
+/* =========================== NAV BAR =========================== */
+.nav-bar{
+  position: fixed; left: 0; right: 0; bottom: 22px; z-index: 70;
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  padding: 0 20px;
+}
+.nav-btn{
+  width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--glass-border);
+  background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  color: var(--ink); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 10px 26px rgba(0,0,0,0.10);
+  transition: transform .25s var(--ease-out), opacity .3s;
+}
+.nav-btn:active{ transform: scale(0.88); }
+.nav-btn[disabled]{ opacity: .3; pointer-events: none; }
+
+.dots{ display: flex; gap: 9px; padding: 10px 16px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); backdrop-filter: blur(14px); }
+.dot{
+  width: 8px; height: 8px; border-radius: 50%; background: rgba(0,0,0,0.22); cursor: pointer;
+  transition: transform .3s var(--ease-out), background .3s;
+  border: none; padding: 0;
+}
+.dot.is-active{
+  background: var(--ink); transform: scale(1.35);
+  animation: dotPulse 1.4s ease-in-out infinite;
+}
+@keyframes dotPulse{
+  0%, 100%{ box-shadow: 0 0 0 0 rgba(0,0,0,0.18); }
+  50%{ box-shadow: 0 0 0 5px rgba(0,0,0,0); }
+}
+
+/* page 7: light nav on dark background */
+body.theme-dark .nav-btn,
+body.theme-dark .dots,
+body.theme-dark .progress-label{
+  background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.2); color: #fff;
+}
+body.theme-dark .dot{ background: rgba(255,255,255,0.3); }
+body.theme-dark .dot.is-active{ background: #fff; }
+body.theme-dark .music-toggle{ background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.2); color: #fff; }
+body.theme-dark .music-icon--on span{ background: #fff; }
+
+/* =========================== FLOATING PARTICLES (DOM based, per-page) =========================== */
+.floaty-el{
+  position: absolute; pointer-events: none; will-change: transform, opacity;
+  z-index: 4;
+}
+
+/* =========================== RESPONSIVE =========================== */
+@media (min-width: 700px){
+  .page-inner{ max-width: 520px; }
+  .character-wrap{ width: 300px; height: 300px; }
+  .character-img{ width: 260px; height: 260px; }
+  .glass-card{ padding: 42px 46px 46px; }
+  .polaroid{ width: 128px; }
+  .polaroid img, .polaroid .polaroid-fallback{ height: 128px; }
+}
+
+@media (max-height: 640px){
+  .page{ padding: 76px 20px 100px; }
+  .character-wrap{ width: 168px; height: 168px; }
+  .character-img{ width: 140px; height: 140px; }
+  .glass-card{ padding: 22px 22px 24px; }
+  .story-heading{ font-size: clamp(24px, 6.5vw, 32px); margin-bottom: 10px; }
+  .answer-reveal-img{ max-height: 40vh; }
+}
